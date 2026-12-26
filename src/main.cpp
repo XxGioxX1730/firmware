@@ -1,3 +1,4 @@
+#include <esp_system.h>
 #include <esp_ota_ops.h>
 #include "core/main_menu.h"
 #include <globals.h>
@@ -456,6 +457,13 @@ void startup_sound() {
  **  Function: setup
  **  Where the devices are started and variables set
  *********************************************************************/
+// Aura OS: ESP.restart() da Bruce torna in Bruce
+static void auraRestaInBruce() {
+    const esp_partition_t *b =
+        esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_1, NULL);
+    if (b) esp_ota_set_boot_partition(b);
+}
+
 void setup() {
     Serial.setRxBufferSize(
         SAFE_STACK_BUFFER_SIZE / 4
@@ -465,6 +473,7 @@ void setup() {
     const esp_partition_t *aura =
         esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_OTA_0, NULL);
     if (aura) esp_ota_set_boot_partition(aura);
+    esp_register_shutdown_handler(auraRestaInBruce);
 
 
     log_d("Total heap: %d", ESP.getHeapSize());
