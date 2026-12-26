@@ -188,6 +188,22 @@ void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 ** Handles the variables PrevPress, NextPress, SelPress, AnyKeyPress and EscPress
 **********************************************************************/
 void InputHandler(void) {
+    // Aura OS tasto: pressione breve del tasto laterale = riavvio di Bruce
+    static bool pronto = false;
+    static unsigned long ultimo = 0;
+    if (!pronto) {
+        axp192.enableIRQ(XPOWERS_AXP2101_PKEY_SHORT_IRQ);
+        axp192.clearIrqStatus();
+        pronto = true;
+    }
+    if (millis() - ultimo > 150) {
+        ultimo = millis();
+        axp192.getIrqStatus();
+        bool premuto = axp192.isPekeyShortPressIrq();
+        axp192.clearIrqStatus();
+        if (premuto && millis() > 4000) ESP.restart();
+    }
+
     static unsigned long tm = 0;
     if (millis() - tm > 200 || LongPress) {
         BruceTouchPoint t;
